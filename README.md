@@ -326,6 +326,8 @@ Set `ASTROFORGE_REGISTRY=/path/to/sites.json` to use a different site list. This
 
 The full product spec is in [`plan.md`](plan.md).
 
+The project website lives in [`website/`](website). It's an Astro site you can edit with AstroForge itself; see [its README](website/README.md).
+
 ## Architecture
 
 ```
@@ -338,6 +340,7 @@ internal/watch          debounced recursive file watcher
 internal/registry       site index JSON
 internal/fsutil         file writes, reveal / open-in-editor helpers
 frontend/src            React UI (views/, components/)
+website/                marketing site (Astro)
 ```
 
 Site files reach the webview through a Go asset handler at `/sitefile/<siteId>/<path>` (thumbnails, Markdown previews). Markdown preview HTML is sanitised before rendering, because the webview can call the Go bindings.

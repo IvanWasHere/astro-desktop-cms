@@ -1,0 +1,375 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import heroShot from '../assets/screenshots/03-site-overview.png';
+
+const features = (await getCollection('features')).sort((a, b) => a.data.order - b.data.order);
+const spotlights = await Promise.all(
+  features.filter(f => f.data.spotlight).map(async f => ({ ...f, Content: (await render(f)).Content })),
+);
+const grid = features.filter(f => !f.data.spotlight);
+const faq = (await getCollection('faq')).sort((a, b) => a.data.order - b.data.order);
+const roadmap = await getCollection('roadmap');
+const diffLines: [string, string][] = [
+  ['d-h', 'src/content/blog/en/v2-roadmap.md'],
+  ['', '  ---'],
+  ['', '  title: "Our v2 roadmap"   # shown on the homepage'],
+  ['d-del', "- description: What we're building next."],
+  ['d-add', "+ description: What we're building next. Updated for the new release."],
+  ['', '  pubDate: 2026-11-24'],
+  ['', '  category: news'],
+  ['', '  draft: true'],
+  ['', '  ---'],
+];
+const statusLabel = { done: 'Shipped', next: 'Up next', later: 'Later' } as const;
+
+// Split the hero title so the highlight phrase gets the gradient.
+const { title, titleHighlight } = site.hero;
+const hi = titleHighlight && title.includes(titleHighlight) ? title.indexOf(titleHighlight) : -1;
+const [before, after] = hi >= 0 ? [title.slice(0, hi), title.slice(hi + titleHighlight.length)] : [title, ''];
+---
+<Base>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-copy">
+      <span class="pill"><span class="dot"></span>{site.hero.badge}</span>
+      <h1>{before}{hi >= 0 && <span class="grad">{titleHighlight}</span>}{after}</h1>
+      <p class="lead">{site.hero.subtitle}</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#get"><Icon name="download" size={18} />Get AstroForge</a>
+        <a class="btn" href="#how">See how it works<Icon name="arrow" size={16} /></a>
+      </div>
+      <p class="faint small meta">{site.platforms} · Astro 4 &amp; 5 · Works with any Git host</p>
+    </div>
+    <div class="wrap hero-shot">
+      <Shot src={heroShot} alt="The AstroForge site dashboard with recent edits, unpublished changes and collections" eager />
+      <div class="float f1" aria-hidden="true"><span class="ok-dot"></span>Pushed to origin/main</div>
+      <div class="float f2" aria-hidden="true"><Icon name="check" size={15} />Saved · 1 line changed</div>
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <section class="principles">
+    <div class="wrap trio">
+      <div class="reveal">
+        <span class="p-icon"><Icon name="folder" /></span>
+        <h3>Your files are the CMS</h3>
+        <p class="muted">Every save is a plain write to the Markdown, JSON or YAML file in your project. No database to sync, no API to host.</p>
+      </div>
+      <div class="reveal">
+        <span class="p-icon"><Icon name="rocket" /></span>
+        <h3>Your Git, your host</h3>
+        <p class="muted">Publishing is a commit and a push. Netlify, Vercel, Cloudflare Pages or your own CI build the site exactly as they do now.</p>
+      </div>
+      <div class="reveal">
+        <span class="p-icon"><Icon name="layers" /></span>
+        <h3>Nothing to install in the site</h3>
+        <p class="muted">No adapter, no package, no config file. Point AstroForge at a folder and it reads the schema you already have.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spotlight features -->
+  <section id="features" class="features">
+    <div class="wrap">
+      <div class="section-head wide reveal">
+        <span class="eyebrow">Features</span>
+        <h2>Everything a content editor needs.<br /><span class="grad">Nothing a developer has to babysit.</span></h2>
+      </div>
+      {spotlights.map((f, i) => (
+        <article class:list={['spot', 'reveal', { flip: i % 2 === 1 }]}>
+          <div class="spot-copy">
+            {f.data.eyebrow && <span class="eyebrow">{f.data.eyebrow}</span>}
+            <h3>{f.data.title}</h3>
+            <p class="muted lead-sm">{f.data.summary}</p>
+            <div class="prose"><f.Content /></div>
+          </div>
+          {f.data.screenshot && <Shot src={f.data.screenshot} alt={f.data.screenshotAlt ?? f.data.title} />}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Feature grid -->
+  <section class="more">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">And more</span>
+        <h2>Built for real Astro projects</h2>
+        <p>AstroForge works with the content collections, i18n and config files your site already has.</p>
+      </div>
+      <div class="cards">
+        {grid.map(f => (
+          <div class="card reveal">
+            <span class="c-icon"><Icon name={f.data.icon} size={20} /></span>
+            <h3>{f.data.title}</h3>
+            <p class="muted">{f.data.summary}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>From folder to live in three steps</h2>
+      </div>
+      <ol class="steps">
+        <li class="reveal">
+          <span class="num">1</span>
+          <h3>Add your site</h3>
+          <p class="muted">Choose the folder that holds <code>astro.config</code>. AstroForge detects your collections, locales, media folders and package manager.</p>
+        </li>
+        <li class="reveal">
+          <span class="num">2</span>
+          <h3>Edit in forms</h3>
+          <p class="muted">Write posts, update data, swap images and tweak settings. Press <code>⌘S</code> and the file on disk is updated.</p>
+        </li>
+        <li class="reveal">
+          <span class="num">3</span>
+          <h3>Publish to live</h3>
+          <p class="muted">Pick your changes, describe them and press Publish. AstroForge commits, pushes and can ping your host's deploy hook.</p>
+        </li>
+      </ol>
+
+      <div class="diff-demo reveal">
+        <div class="diff-copy">
+          <span class="eyebrow">Clean diffs</span>
+          <h3>Edits look like you made them by hand</h3>
+          <p class="muted">Front matter is merged key by key. Key order, quoting and comments are kept, so your Git history stays readable and code review stays easy.</p>
+        </div>
+        <pre class="diff" aria-label="Example Git diff of a one-field edit"><code>{diffLines.map(([cls, text]) => <span class={cls}>{text}</span>)}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section id="roadmap" class="roadmap">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Roadmap</span>
+        <h2>Where AstroForge is heading</h2>
+      </div>
+      <div class="road">
+        {(['done', 'next', 'later'] as const).map(s => (
+          <div class="road-col reveal">
+            <h3><span class:list={['badge', s]}>{statusLabel[s]}</span></h3>
+            <ul>
+              {roadmap.filter(r => r.data.status === s).map(r => (
+                <li><strong>{r.data.title}</strong><span class="muted">{r.data.detail}</span></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq">
+    <div class="wrap narrow">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>Questions, answered</h2>
+      </div>
+      <div class="qa">
+        {faq.map(q => (
+          <details class="reveal">
+            <summary>{q.data.question}<Icon name="plus" size={18} class="qa-icon" /></summary>
+            <p class="muted">{q.data.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Get it -->
+  <section id="get" class="get">
+    <div class="wrap">
+      <div class="get-card reveal">
+        <div class="get-copy">
+          <span class="eyebrow light">Get AstroForge</span>
+          <h2>Give your Astro site a CMS this afternoon</h2>
+          <p>Signed installers arrive with 1.0. Until then, build the app from source in about a minute. You need Go, Node.js and the Wails CLI.</p>
+          <div class="cta-row">
+            {site.githubUrl
+              ? <a class="btn white" href={site.githubUrl}><Icon name="github" size={18} />View on GitHub</a>
+              : <span class="btn white static"><Icon name="check" size={18} />{site.platforms}</span>}
+          </div>
+        </div>
+        <pre class="term" aria-label="Build commands"><code><span class="t-c"># one-time: install the Wails CLI</span>
+<span class="t-p">$</span> go install github.com/wailsapp/wails/v2/cmd/wails@latest
+
+<span class="t-c"># build the app</span>
+<span class="t-p">$</span> wails build
+<span class="t-o">→ build/bin/astroforge.app</span>
+
+<span class="t-c"># or run it with hot reload</span>
+<span class="t-p">$</span> wails dev</code></pre>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section-head.wide { max-width: 860px; }
+
+  /* Hero */
+  .hero { position: relative; padding: 84px 0 40px; overflow: hidden; }
+  .hero-glow {
+    position: absolute; inset: -20% -10% auto; height: 900px; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(40% 40% at 30% 30%, rgba(139, 92, 246, .22), transparent 70%),
+      radial-gradient(35% 35% at 72% 38%, rgba(249, 115, 22, .16), transparent 70%);
+    filter: blur(10px);
+  }
+  .hero-copy { text-align: center; max-width: 860px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--border); font-size: 13.5px; font-weight: 550; color: var(--text-2);
+    box-shadow: var(--shadow);
+  }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+  h1 { font-size: clamp(42px, 7vw, 80px); letter-spacing: -.04em; margin: 26px 0 0; font-weight: 750; }
+  .lead { font-size: clamp(17px, 2vw, 20px); color: var(--text-2); max-width: 660px; margin: 24px auto 0; }
+  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+  .meta { margin-top: 18px; }
+  .hero-shot { position: relative; margin-top: 64px; max-width: 1100px; }
+  .float {
+    position: absolute; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-xl);
+    font-size: 14px; font-weight: 600; animation: bob 6s ease-in-out infinite;
+  }
+  .f1 { left: -26px; bottom: 18%; }
+  .f2 { right: -22px; top: 22%; color: var(--ok); animation-delay: -3s; }
+  .ok-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @media (max-width: 900px) { .float { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+
+  /* Principles */
+  .principles { padding: 70px 0 40px; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .trio h3 { font-size: 19px; margin: 16px 0 8px; }
+  .trio p { margin: 0; }
+  .p-icon, .c-icon {
+    display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent-text);
+  }
+  @media (max-width: 800px) { .trio { grid-template-columns: 1fr; gap: 32px; } }
+
+  /* Spotlights */
+  .spot { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; margin-top: 110px; }
+  .spot:first-of-type { margin-top: 0; }
+  .spot.flip { grid-template-columns: 7fr 5fr; }
+  .spot.flip .spot-copy { order: 2; }
+  .spot h3 { font-size: clamp(26px, 3vw, 34px); }
+  .lead-sm { font-size: 17.5px; margin: 14px 0 0; }
+  .prose :global(ul) { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+  .prose :global(li) { position: relative; padding-left: 30px; color: var(--text-2); }
+  .prose :global(li)::before {
+    content: ''; position: absolute; left: 0; top: 3px; width: 19px; height: 19px; border-radius: 50%;
+    background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b47ed' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat;
+  }
+  .prose :global(strong) { color: var(--text); }
+  @media (max-width: 900px) {
+    .spot, .spot.flip { grid-template-columns: 1fr; gap: 32px; margin-top: 80px; }
+    .spot.flip .spot-copy { order: 0; }
+  }
+
+  /* Grid */
+  .more { background: var(--surface-2); border-block: 1px solid var(--border); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+  .card h3 { font-size: 17px; margin: 16px 0 6px; }
+  .card p { margin: 0; font-size: 15px; }
+
+  /* How */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+  .steps li { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; position: relative; }
+  .num {
+    display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #8b5cf6, var(--orange)); color: #fff; font-weight: 700;
+  }
+  .steps h3 { font-size: 19px; margin: 18px 0 8px; }
+  .steps p { margin: 0; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+  .diff-demo { display: grid; grid-template-columns: 4fr 6fr; gap: 56px; align-items: center; margin-top: 90px; }
+  .diff-demo h3 { font-size: clamp(24px, 2.6vw, 30px); margin-bottom: 14px; }
+  .diff {
+    margin: 0; padding: 22px 0; border-radius: 14px; overflow-x: auto;
+    background: #16151a; color: #d8d6e0; border: 1px solid #2a2833; box-shadow: var(--shadow-xl);
+    font: 13.5px/1.75 var(--mono);
+  }
+  .diff code { background: none; padding: 0; font-size: inherit; }
+  .diff span { display: block; padding: 0 22px; white-space: pre; }
+  .d-h { color: #9d98b3; padding-bottom: 8px !important; }
+  .d-del { background: rgba(244, 63, 94, .14); color: #fda4af; }
+  .d-add { background: rgba(34, 197, 94, .14); color: #86efac; }
+  @media (max-width: 900px) { .diff-demo { grid-template-columns: 1fr; gap: 28px; } }
+
+  /* Roadmap */
+  .roadmap { background: var(--surface-2); border-block: 1px solid var(--border); }
+  .road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .road-col { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .road-col ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 16px; }
+  .road-col li { display: grid; gap: 2px; font-size: 15px; }
+  .badge { display: inline-block; font-size: 12.5px; font-weight: 650; padding: 4px 10px; border-radius: 99px; letter-spacing: .01em; }
+  .badge.done { background: var(--ok-soft); color: var(--ok); }
+  .badge.next { background: var(--accent-soft); color: var(--accent-text); }
+  .badge.later { background: var(--warn-soft); color: var(--warn); }
+  @media (max-width: 860px) { .road { grid-template-columns: 1fr; } }
+
+  /* FAQ */
+  .narrow { max-width: 780px; }
+  .qa { display: grid; gap: 12px; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 22px; }
+  summary {
+    list-style: none; cursor: pointer; padding: 20px 0; font-weight: 600; font-size: 17px;
+    display: flex; justify-content: space-between; gap: 16px; align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.qa-icon) { flex: none; color: var(--text-3); transition: transform .2s; }
+  details[open] summary :global(.qa-icon) { transform: rotate(45deg); }
+  details p { margin: 0 0 20px; }
+
+  /* Get */
+  .get { padding-bottom: 130px; }
+  .get-card {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center;
+    padding: 56px; border-radius: 26px; color: #fff; position: relative; overflow: hidden;
+    background: radial-gradient(120% 140% at 0% 0%, #7c4dff 0%, #5b2fd6 45%, #2a1670 100%);
+    box-shadow: 0 30px 80px -20px rgba(91, 47, 214, .55);
+  }
+  .get-card::after {
+    content: ''; position: absolute; right: -120px; bottom: -160px; width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(249, 115, 22, .45), transparent 65%); pointer-events: none;
+  }
+  .get-copy h2 { font-size: clamp(28px, 3.4vw, 40px); }
+  .get-copy p { color: rgba(255, 255, 255, .82); font-size: 17px; margin: 16px 0 0; }
+  .get-copy .cta-row { justify-content: flex-start; margin-top: 28px; }
+  .eyebrow.light { color: #e3d9ff; }
+  .btn.white { background: #fff; color: #2a1670; border-color: transparent; }
+  .btn.static { cursor: default; }
+  .btn.static:hover { transform: none; }
+  .term {
+    margin: 0; padding: 24px 26px; border-radius: 16px; overflow-x: auto; position: relative; z-index: 1;
+    background: rgba(12, 8, 30, .62); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px);
+    font: 13px/1.75 var(--mono); color: #f1edff;
+  }
+  .term code { background: none; padding: 0; font-size: inherit; }
+  .t-c { color: #a89dd6; } .t-p { color: #fdba74; } .t-o { color: #86efac; }
+  @media (max-width: 900px) { .get-card { grid-template-columns: 1fr; padding: 36px 26px; } }
+</style>

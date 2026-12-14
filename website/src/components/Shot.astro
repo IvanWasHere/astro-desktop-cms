@@ -1,0 +1,27 @@
+---
+// A screenshot in a desktop-window frame. Clicking opens it full size (see the lightbox in Base.astro).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { src: ImageMetadata; alt: string; eager?: boolean; class?: string }
+const { src, alt, eager = false, class: cls } = Astro.props;
+---
+<figure class:list={['shot', cls]}>
+  <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button type="button" class="zoom" data-full={src.src} aria-label={`Enlarge: ${alt}`}>
+    <Image src={src} alt={alt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 900px) 100vw, 1100px"
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+  </button>
+</figure>
+<style>
+  .shot {
+    margin: 0; border-radius: 14px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow-xl);
+  }
+  .chrome { display: flex; gap: 7px; padding: 11px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .chrome i { width: 11px; height: 11px; border-radius: 50%; background: var(--border-strong); }
+  .chrome i:nth-child(1) { background: #ff5f57; } .chrome i:nth-child(2) { background: #febc2e; } .chrome i:nth-child(3) { background: #28c840; }
+  .zoom { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; width: 100%; }
+  .zoom :global(img) { display: block; width: 100%; height: auto; }
+</style>

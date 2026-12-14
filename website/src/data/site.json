@@ -1,0 +1,14 @@
+{
+  "name": "AstroForge",
+  "tagline": "The desktop CMS for Astro sites",
+  "description": "AstroForge is a desktop app for editing Astro sites. Forms built from your content schema, a media library, live preview and one-click publishing, all working directly on your project's files.",
+  "hero": {
+    "badge": "Free and open source · MIT",
+    "title": "The desktop CMS for your Astro sites",
+    "subtitle": "Open a project folder and edit posts, data, images and settings in clean forms. Publish with one button. No database, no server, nothing added to your repo.",
+    "titleHighlight": "your Astro sites"
+  },
+  "githubUrl": "",
+  "platforms": "macOS · Windows",
+  "license": "MIT"
+}

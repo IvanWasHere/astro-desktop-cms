@@ -1,0 +1,17 @@
+---
+interface Props { size?: number }
+const { size = 30 } = Astro.props;
+---
+<span class="logo-mark" style={`--s:${size}px`} aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 20l8-4 8 4z" /></svg>
+</span>
+<style>
+  .logo-mark {
+    width: var(--s); height: var(--s); flex: none;
+    border-radius: calc(var(--s) * .3);
+    background: linear-gradient(135deg, #8b5cf6, #f97316);
+    display: inline-grid; place-items: center; color: #fff;
+    box-shadow: 0 4px 14px -4px rgba(139, 92, 246, .6);
+  }
+  svg { width: 55%; height: 55%; }
+</style>

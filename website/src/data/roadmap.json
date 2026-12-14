@@ -1,0 +1,10 @@
+[
+  { "id": "editor", "status": "done", "title": "Schema-driven editor", "detail": "Forms for every collection, a Markdown editor with split preview, drafts and translations." },
+  { "id": "media", "status": "done", "title": "Media library", "detail": "Uploads, filters, unused-file detection and ready-to-paste snippets." },
+  { "id": "publish", "status": "done", "title": "One-click publishing", "detail": "Stage, commit, push and deploy hook, with plain-language help when something fails." },
+  { "id": "preview", "status": "done", "title": "Live preview", "detail": "A managed astro dev server with device widths and a preview docked next to the editor." },
+  { "id": "images", "status": "next", "title": "Image optimisation on upload", "detail": "Resize and compress images as they come in." },
+  { "id": "installers", "status": "next", "title": "Signed installers and auto-update", "detail": "Notarised macOS builds, a signed Windows installer and in-app updates." },
+  { "id": "onboarding", "status": "later", "title": "Onboarding tour", "detail": "A short guided tour for first-time editors." },
+  { "id": "undo", "status": "later", "title": "Undo history", "detail": "Step back through recent saves without opening Git." }
+]

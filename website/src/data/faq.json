@@ -1,0 +1,9 @@
+[
+  { "id": "server", "order": 1, "question": "Do I need to host anything?", "answer": "No. AstroForge runs on your computer and edits the files in your project folder. Publishing is a normal Git push, so your existing host (Netlify, Vercel, Cloudflare Pages, GitHub Pages or your own server) builds the site as it does today." },
+  { "id": "repo", "order": 2, "question": "Does it change my project or add config files?", "answer": "No. AstroForge doesn't add any config files or folders to your site. The list of sites it manages lives in your user settings folder, so removing a site from the app leaves its files exactly as they were." },
+  { "id": "schema", "order": 3, "question": "Where do the form fields come from?", "answer": "From your content collections. AstroForge reads Astro's generated JSON schemas, falls back to the z.object() in your content config, and as a last resort infers fields from your existing entries." },
+  { "id": "astro", "order": 4, "question": "Which Astro versions are supported?", "answer": "Astro 5 with the content layer (glob() and file() loaders in src/content.config.ts) and Astro 4 projects using src/content/config.ts." },
+  { "id": "code-editor", "order": 5, "question": "Can I keep using my code editor?", "answer": "Yes. AstroForge watches the folder. Entries you haven't touched in the app reload on their own, and if you have unsaved edits it shows a diff so you can choose which version to keep." },
+  { "id": "git", "order": 6, "question": "How does publishing authenticate with Git?", "answer": "It uses the git already installed on your computer, so SSH keys, the SSH agent, credential helpers and Git Credential Manager all work just as they do in your terminal. If a push fails, AstroForge explains the problem in plain language." },
+  { "id": "price", "order": 7, "question": "What does it cost?", "answer": "Nothing. AstroForge is open source under the MIT licence." }
+]
