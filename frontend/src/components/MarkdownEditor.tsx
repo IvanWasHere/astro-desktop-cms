@@ -4,6 +4,7 @@ import { fileUrl, resolveAssetPath, relativeFrom, modKey } from '../api';
 import { useSite } from '../site';
 import { Segmented } from './ui';
 import { sanitizeHtml } from './sanitize';
+import { stripMdxStatements } from './stripMdx';
 import MediaPicker from './MediaPicker';
 import { IconBold, IconItalic, IconLink, IconList, IconListOl, IconQuote, IconImage, IconCode } from '../icons';
 
@@ -17,7 +18,7 @@ export default function MarkdownEditor({ value, onChange, entryPath }: { value: 
 
   const html = useMemo(() => {
     if (view === 'write') return '';
-    const md = value.replace(/^(import|export)\s.+$/gm, '');
+    const md = stripMdxStatements(value);
     const raw = marked.parse(md, { async: false, gfm: true }) as string;
     return sanitizeHtml(raw, src => {
       if (/^(https?:|data:image)/.test(src)) return null;
