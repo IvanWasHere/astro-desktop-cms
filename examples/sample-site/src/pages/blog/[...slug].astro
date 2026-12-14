@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ id }) => id.startsWith('en/'));
+  return posts.map((post) => ({ params: { slug: post.id.replace(/^en\//, '') }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<Base title={post.data.title}>
+  {post.data.heroImage && <Image src={post.data.heroImage} alt="" />}
+  <h1>{post.data.title} {post.data.draft && <span class="draft">draft</span>}</h1>
+  <p><em>{post.data.pubDate.toDateString()}</em></p>
+  <Content />
+</Base>

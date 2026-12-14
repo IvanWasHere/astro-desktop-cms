@@ -1,0 +1,8 @@
+# Newsletter settings
+newsletter:
+  enabled: true
+  provider: buttondown # or mailchimp
+  heading: Get the journal in your inbox
+banner:
+  show: false
+  text: We are hiring!

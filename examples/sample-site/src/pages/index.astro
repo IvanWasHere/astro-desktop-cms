@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+const posts = (await getCollection('blog', ({ id, data }) => id.startsWith('en/') && (import.meta.env.DEV || !data.draft)))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+<Base title={SITE_TITLE}>
+  <h1>{SITE_TITLE}</h1>
+  <p>{SITE_DESCRIPTION}</p>
+  <ul>
+    {posts.map((p) => <li><a href={`/blog/${p.id.replace(/^en\//, '')}/`}>{p.data.title}</a> {p.data.draft && <span class="draft">draft</span>}</li>)}
+  </ul>
+</Base>

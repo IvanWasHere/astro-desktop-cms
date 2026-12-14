@@ -1,0 +1,4 @@
+[
+  { "id": "github", "label": "GitHub", "href": "https://github.com/acme" },
+  { "id": "docs", "label": "Docs", "href": "https://docs.example.com" }
+]
