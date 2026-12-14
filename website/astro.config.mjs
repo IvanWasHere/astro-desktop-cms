@@ -1,7 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Set `site` to the production URL once the site has a domain (used for canonical and Open Graph URLs).
+// The GitHub Pages workflow sets SITE_URL and BASE_PATH (e.g. https://you.github.io and /astroforge).
+// Locally, or on a custom domain at the root, the defaults apply. Replace the default domain once there is one.
 export default defineConfig({
-  site: 'https://astroforge.example.com',
+  site: process.env.SITE_URL || 'https://astroforge.example.com',
+  base: process.env.BASE_PATH || '/',
 });

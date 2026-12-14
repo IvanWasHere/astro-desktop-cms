@@ -10,8 +10,9 @@ interface Props { title?: string; description?: string }
 const { title = `${site.name}: ${site.tagline}`, description = site.description } = Astro.props;
 const og = await getImage({ src: ogShot, width: 1200, format: 'png' });
 const ogUrl = new URL(og.src, Astro.site ?? Astro.url).href;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site ?? Astro.url).href;
 const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL.replace(/\/$/, ''); // '' at the root, '/repo' on GitHub Pages
 ---
 <!doctype html>
 <html lang="en">
@@ -21,7 +22,7 @@ const year = new Date().getFullYear();
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
   <meta name="theme-color" content="#6b47ed" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
@@ -33,16 +34,16 @@ const year = new Date().getFullYear();
   <a class="skip" href="#main">Skip to content</a>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="/"><Logo size={28} />{site.name}</a>
+      <a class="brand" href={`${base}/`}><Logo size={28} />{site.name}</a>
       <nav aria-label="Main">
-        <a href="/#features">Features</a>
-        <a href="/#how">How it works</a>
-        <a href="/#faq">FAQ</a>
-        <a href="/#roadmap">Roadmap</a>
+        <a href={`${base}/#features`}>Features</a>
+        <a href={`${base}/#how`}>How it works</a>
+        <a href={`${base}/#faq`}>FAQ</a>
+        <a href={`${base}/#roadmap`}>Roadmap</a>
       </nav>
       <div class="nav-cta">
         {site.githubUrl && <a class="btn ghost sm" href={site.githubUrl}><Icon name="github" size={16} />GitHub</a>}
-        <a class="btn primary sm" href="/#get">Get AstroForge</a>
+        <a class="btn primary sm" href={`${base}/#get`}>Get AstroForge</a>
       </div>
     </div>
   </header>
@@ -52,7 +53,7 @@ const year = new Date().getFullYear();
   <footer class="footer">
     <div class="wrap footer-inner">
       <div class="brand"><Logo size={24} />{site.name}</div>
-      <p class="muted">{site.tagline}, for {site.platforms.replace(' · ', ' and ')}. Released under the {site.license} licence.</p>
+      <p class="muted">{site.tagline}, for {site.platforms.split(' · ').join(', ').replace(/, ([^,]*)$/, ' and $1')}. Released under the {site.license} licence.</p>
       <p class="faint small">© {year} {site.name}. Astro is a trademark of its respective owner; AstroForge is an independent project.</p>
     </div>
   </footer>

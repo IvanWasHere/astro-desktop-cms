@@ -9,6 +9,6 @@
     "titleHighlight": "your Astro sites"
   },
   "githubUrl": "",
-  "platforms": "macOS · Windows",
+  "platforms": "macOS · Windows · Linux",
   "license": "MIT"
 }

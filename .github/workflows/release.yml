@@ -1,0 +1,128 @@
+# Builds AstroForge for macOS, Windows and Linux and attaches the files to the GitHub release.
+# Publishing a release (e.g. tag v0.2.0) triggers it. Running it by hand ("Run workflow")
+# builds everything as workflow artifacts without touching any release, which is handy for testing.
+name: Release builds
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to upload release assets
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (universal)
+            os: macos-latest
+            platform: darwin/universal
+            slug: macos-universal
+          - name: Windows (x64)
+            os: windows-latest
+            platform: windows/amd64
+            slug: windows-x64
+            flags: -nsis
+          - name: Linux (x64)
+            os: ubuntu-24.04
+            platform: linux/amd64
+            slug: linux-x64
+            # Ubuntu 24.04 ships WebKitGTK 4.1, which Wails selects with this tag.
+            flags: -tags webkit2_41
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="dev-${GITHUB_SHA::7}"
+          fi
+          # Installers and Info.plist need a plain x.y.z; take it from tags like v1.2.3 or v1.2.3-beta.1.
+          NUM=$(echo "$TAG" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "number=${NUM:-0.0.0}" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp the version into wails.json
+        env:
+          VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const j = JSON.parse(fs.readFileSync("wails.json", "utf8"));
+            j.info = { ...(j.info || {}), productName: "AstroForge", productVersion: process.env.VERSION,
+                       copyright: "Copyright © " + new Date().getFullYear() + " Ivan Marinkovic",
+                       comments: "A desktop CMS for Astro sites" };
+            fs.writeFileSync("wails.json", JSON.stringify(j, null, 2));
+          '
+
+      - name: Install the Wails CLI (same version as go.mod)
+        run: |
+          WAILS_VERSION=$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+          go install "github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}"
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Install NSIS (Windows installer)
+        if: runner.os == 'Windows'
+        run: |
+          choco install nsis -y --no-progress
+          echo "C:\\Program Files (x86)\\NSIS" >> "$GITHUB_PATH"
+
+      - name: Build
+        run: wails build -clean -trimpath -platform ${{ matrix.platform }} ${{ matrix.flags }}
+
+      - name: Package
+        id: package
+        env:
+          NAME: AstroForge-${{ steps.version.outputs.tag }}-${{ matrix.slug }}
+        run: |
+          mkdir -p dist
+          cd build/bin
+          case "${{ runner.os }}" in
+            macOS)
+              ditto -c -k --keepParent astroforge.app "../../dist/$NAME.zip" ;;
+            Windows)
+              7z a "../../dist/$NAME-portable.zip" astroforge.exe
+              cp astroforge-amd64-installer.exe "../../dist/$NAME-setup.exe" ;;
+            Linux)
+              chmod +x astroforge
+              tar -czf "../../dist/$NAME.tar.gz" astroforge ;;
+          esac
+          ls -la ../../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstroForge-${{ matrix.slug }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ steps.version.outputs.tag }}" dist/* --clobber

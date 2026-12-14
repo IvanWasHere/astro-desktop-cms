@@ -197,10 +197,13 @@ const [before, after] = hi >= 0 ? [title.slice(0, hi), title.slice(hi + titleHig
         <div class="get-copy">
           <span class="eyebrow light">Get AstroForge</span>
           <h2>Give your Astro site a CMS this afternoon</h2>
-          <p>Signed installers arrive with 1.0. Until then, build the app from source in about a minute. You need Go, Node.js and the Wails CLI.</p>
+          <p>Download the latest build for your platform from GitHub Releases, or build it from source in about a minute with Go, Node.js and the Wails CLI.</p>
           <div class="cta-row">
             {site.githubUrl
-              ? <a class="btn white" href={site.githubUrl}><Icon name="github" size={18} />View on GitHub</a>
+              ? <>
+                  <a class="btn white" href={`${site.githubUrl.replace(/\/$/, '')}/releases/latest`}><Icon name="download" size={18} />Download</a>
+                  <a class="btn outline-light" href={site.githubUrl}><Icon name="github" size={18} />View on GitHub</a>
+                </>
               : <span class="btn white static"><Icon name="check" size={18} />{site.platforms}</span>}
           </div>
         </div>
@@ -362,6 +365,8 @@ const [before, after] = hi >= 0 ? [title.slice(0, hi), title.slice(hi + titleHig
   .get-copy .cta-row { justify-content: flex-start; margin-top: 28px; }
   .eyebrow.light { color: #e3d9ff; }
   .btn.white { background: #fff; color: #2a1670; border-color: transparent; }
+  .btn.outline-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .45); }
+  .btn.outline-light:hover { border-color: #fff; }
   .btn.static { cursor: default; }
   .btn.static:hover { transform: none; }
   .term {

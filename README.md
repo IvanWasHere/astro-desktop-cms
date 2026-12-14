@@ -2,7 +2,7 @@
 
 **A desktop CMS for [Astro](https://astro.build) sites.** Open a site folder, then edit its blog posts, data, images and settings in forms instead of code. When you're done, publish with one button.
 
-AstroForge runs on macOS and Windows. It is built with [Wails v2](https://wails.io) (Go) and React.
+AstroForge runs on macOS, Windows and Linux. It is built with [Wails v2](https://wails.io) (Go) and React.
 
 ![AstroForge site dashboard](docs/screenshots/03-site-overview.png)
 
@@ -51,6 +51,18 @@ AstroForge runs on macOS and Windows. It is built with [Wails v2](https://wails.
 | **Git** | Publishing (stage, commit, push). AstroForge uses your system `git`, so your existing SSH keys and credential helpers just work. |
 | **Node.js + npm / pnpm / yarn** | Only needed for the live preview (`astro dev`). Editing works without it. |
 
+### Download
+
+Every [GitHub release](../../releases) has ready-made builds:
+
+| Platform | File | Notes |
+| --- | --- | --- |
+| macOS (Apple Silicon and Intel) | `AstroForge-<version>-macos-universal.zip` | Unzip and drag **astroforge.app** to Applications. |
+| Windows (x64) | `AstroForge-<version>-windows-x64-setup.exe` | Installer. A `-portable.zip` with just the `.exe` is also attached. |
+| Linux (x64) | `AstroForge-<version>-linux-x64.tar.gz` | A single binary. It needs GTK 3 and WebKitGTK 4.1 (`sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0` on Ubuntu 24.04 / Debian 12). |
+
+> The builds are not signed or notarised yet. On macOS, right-click the app and choose **Open** the first time. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/astroforge.app`. On Windows, choose **More info → Run anyway** in the SmartScreen prompt.
+
 ### Build from source
 
 You need [Go](https://go.dev) 1.26+, Node.js 20+ and the [Wails CLI](https://wails.io/docs/gettingstarted/installation):
@@ -61,9 +73,7 @@ git clone <this repo> astroforge && cd astroforge
 wails build
 ```
 
-The app is written to `build/bin/astroforge.app` on macOS, or `build/bin/astroforge.exe` on Windows.
-
-> The builds are not signed or notarised yet. On macOS, right-click the app and choose **Open** the first time.
+The app is written to `build/bin/`: `astroforge.app` on macOS, `astroforge.exe` on Windows, `astroforge` on Linux. On Linux, install the GTK and WebKitGTK development packages first (`libgtk-3-dev libwebkit2gtk-4.1-dev`) and build with `wails build -tags webkit2_41`.
 
 ---
 
@@ -310,7 +320,7 @@ The **Dev server** view streams the output of `astro dev`. It also has buttons f
 | i18n | `i18n.locales` and `defaultLocale` from `astro.config` |
 | Config forms | TS/JS exports, JSON, YAML |
 | Git | Whatever your system `git` supports: SSH agent, credential helpers, Git Credential Manager |
-| Platforms | macOS, Windows |
+| Platforms | macOS (universal), Windows x64, Linux x64 |
 
 ---
 
@@ -325,6 +335,19 @@ go test ./...        # parser / round-trip / sample-site tests
 Set `ASTROFORGE_REGISTRY=/path/to/sites.json` to use a different site list. This is useful for testing, or for running a dev build next to your normal install without the two mixing.
 
 The full product spec is in [`plan.md`](plan.md).
+
+### Releasing
+
+Two GitHub Actions workflows live in `.github/workflows/`:
+
+| Workflow | Runs when | What it does |
+| --- | --- | --- |
+| `release.yml` | A GitHub release is **published** | Builds macOS (universal), Windows (installer + portable zip) and Linux (tar.gz) in parallel, stamps the release version into the app, and attaches the files to the release. Run it by hand from the Actions tab to get test builds as workflow artifacts without creating a release. |
+| `pages.yml` | A push to `main` that changes `website/` (or a manual run) | Builds the website and deploys it to GitHub Pages. The base path for `https://<user>.github.io/<repo>/` is set automatically. |
+
+To ship a version, create a release with a tag such as `v0.2.0` (**Releases → Draft a new release**, or `gh release create v0.2.0 --generate-notes`). The files appear on the release after about 5–10 minutes. Versions need the form `x.y.z`; a suffix like `v0.2.0-beta.1` is fine, but the app reports `0.2.0`.
+
+**One-time GitHub Pages setup:** in the repository go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 
 The project website lives in [`website/`](website). It's an Astro site you can edit with AstroForge itself; see [its README](website/README.md).
 
